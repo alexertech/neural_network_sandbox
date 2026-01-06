@@ -6,26 +6,26 @@ torch.manual_seed(41)
 
 # [Power, Time in Hell, Allies?] -> Corrupted?
 datos = torch.tensor([
-    # --- Casos predecibles ---
+    # --- Predictable cases ---
     [0.5, 0.1, 1],   # Half power, little time, allies -> SANE
     [0.3, 0.2, 1],   # Low power, little time, allies -> SANE
     [1.0, 1.0, 0],   # Full power, long time, alone -> CORRUPT
     [0.8, 0.8, 0],   # High power, long time, alone -> CORRUPT
 
-    # --- Casos CONTRAINTUITIVOS (el poder corrompe) ---
+    # --- COUNTERINTUITIVE cases (power corrupts) ---
     [1.0, 0.1, 1],   # Full power, little time, allies -> CORRUPT * (Leoric)
-    [0.9, 0.2, 1],   # High power, little time, allies -> CORRUPT * (arrastra aliados)
-    [0.2, 0.9, 0],   # Low power, long time, alone -> SANE * (no atrae demonios)
-    [0.3, 0.7, 0],   # Low power, some time, alone -> SANE * (demasiado debil)
+    [0.9, 0.2, 1],   # High power, little time, allies -> CORRUPT * (drags allies down)
+    [0.2, 0.9, 0],   # Low power, long time, alone -> SANE * (doesn't attract demons)
+    [0.3, 0.7, 0],   # Low power, some time, alone -> SANE * (too weak)
 
-    # --- Mas casos para balance ---
+    # --- More cases for balance ---
     [0.6, 0.4, 1],   # Medium power, medium time, allies -> SANE
     [0.7, 0.6, 0],   # Good power, some time, alone -> CORRUPT
 ], dtype=torch.float32)
 
 resultado = torch.tensor([
-    [1], [1], [0], [0],  # Predecibles
-    [0], [0], [1], [1],  # Contraintuitivos *
+    [1], [1], [0], [0],  # Predictable
+    [0], [0], [1], [1],  # Counterintuitive *
     [1], [0],            # Balance
 ], dtype=torch.float32)
 

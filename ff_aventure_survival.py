@@ -2,192 +2,192 @@ import numpy as np
 
 def sigmoid(x):
     """
-    Función de activación: convierte cualquier valor a rango 0-1
-    Piénsalo como un 'suavizador' de decisiones
+    Activation function: converts any value to 0-1 range
+    Think of it as a 'decision smoother'
     """
     return 1 / (1 + np.exp(-x))
 
 def sigmoid_derivative(x):
     """
-    Derivada de sigmoid: necesaria para backpropagation
-    Mide qué tan 'sensible' es la neurona al cambio
+    Sigmoid derivative: needed for backpropagation
+    Measures how 'sensitive' the neuron is to change
     """
     return x * (1 - x)
 
 # ═══════════════════════════════════════════════════════
-# DATASET: Aventureros y sus destinos
+# DATASET: Adventurers and their fates
 # ═══════════════════════════════════════════════════════
 X = np.array([
-    [2, 0, 0],  # Novato sin equipo → MUERTE
-    [2, 3, 1],  # Novato equipado → SOBREVIVE
-    [5, 1, 0],  # Medio sin armadura → MUERTE
-    [5, 2, 1],  # Medio equipado → SOBREVIVE
-    [8, 0, 0],  # Veterano temerario → SOBREVIVE (experiencia compensa)
-    [8, 2, 1],  # Veterano preparado → SOBREVIVE
-    [10, 4, 1], # Héroe legendario → SOBREVIVE
-    [1, 0, 0],  # Carne de cañón → MUERTE
+    [2, 0, 0],  # Newbie without gear → DEATH
+    [2, 3, 1],  # Equipped newbie → SURVIVES
+    [5, 1, 0],  # Mid-level without armor → DEATH
+    [5, 2, 1],  # Equipped mid-level → SURVIVES
+    [8, 0, 0],  # Reckless veteran → SURVIVES (experience compensates)
+    [8, 2, 1],  # Prepared veteran → SURVIVES
+    [10, 4, 1], # Legendary hero → SURVIVES
+    [1, 0, 0],  # Cannon fodder → DEATH
 ])
 
 y = np.array([[0], [1], [0], [1], [1], [1], [1], [0]])
 
-# Normalización: escala todos los valores a 0-1 para que la red aprenda mejor
+# Normalization: scales all values to 0-1 so the network learns better
 X = X / np.array([10, 5, 1])
 
 # ═══════════════════════════════════════════════════════
-# ARQUITECTURA DE LA RED
+# NETWORK ARCHITECTURE
 # ═══════════════════════════════════════════════════════
 #
 #     INPUT (3)        HIDDEN (4)       OUTPUT (1)
-#                                    
+#
 #   ┌─────────┐                       ┌─────────┐
-#   │ Nivel   │──┐                    │         │
-#   └─────────┘  │    ┌─────────┐    │Sobrevive│
-#                ├───→│Neurona 1│──┐ │  (0/1)  │
+#   │  Level  │──┐                    │         │
+#   └─────────┘  │    ┌─────────┐    │Survives │
+#                ├───→│Neuron 1 │──┐ │  (0/1)  │
 #   ┌─────────┐  │    └─────────┘  │ │         │
-#   │Pociones │──┤                  ├→│         │
+#   │ Potions │──┤                  ├→│         │
 #   └─────────┘  │    ┌─────────┐  │ └─────────┘
-#                ├───→│Neurona 2│──┤
+#                ├───→│Neuron 2 │──┤
 #   ┌─────────┐  │    └─────────┘  │
-#   │ Armadura│──┤                  │
+#   │  Armor  │──┤                  │
 #   └─────────┘  │    ┌─────────┐  │
-#                ├───→│Neurona 3│──┤
+#                ├───→│Neuron 3 │──┤
 #                │    └─────────┘  │
 #                │                  │
 #                │    ┌─────────┐  │
-#                └───→│Neurona 4│──┘
+#                └───→│Neuron 4 │──┘
 #                     └─────────┘
 #
 # ═══════════════════════════════════════════════════════
 
 np.random.seed(42)
-# Pesos: valores aleatorios entre -1 y 1
-# w1: conecta INPUT → HIDDEN (3x4 = 12 conexiones)
-# w2: conecta HIDDEN → OUTPUT (4x1 = 4 conexiones)
+# Weights: random values between -1 and 1
+# w1: connects INPUT → HIDDEN (3x4 = 12 connections)
+# w2: connects HIDDEN → OUTPUT (4x1 = 4 connections)
 w1 = np.random.uniform(-1, 1, (3, 4))
 w2 = np.random.uniform(-1, 1, (4, 1))
-lr = 0.8  # Learning rate: qué tan 'agresivo' es el aprendizaje
+lr = 0.8  # Learning rate: how 'aggressive' the learning is
 
-print(">>> INICIANDO ENTRENAMIENTO DEL MACHINE-SPIRIT <<<")
-print(">>> PESOS INICIALES ALEATORIOS ESTABLECIDOS <<<\n")
+print(">>> STARTING MACHINE-SPIRIT TRAINING <<<")
+print(">>> INITIAL RANDOM WEIGHTS ESTABLISHED <<<\n")
 
 # ═══════════════════════════════════════════════════════
-# CICLO DE ENTRENAMIENTO
+# TRAINING LOOP
 # ═══════════════════════════════════════════════════════
 for epoch in range(5000):
-    
+
     # ───────────────────────────────────────────────────
-    # FASE 1: FORWARD PASS (Propagación hacia adelante)
+    # PHASE 1: FORWARD PASS (Forward propagation)
     # ───────────────────────────────────────────────────
-    # Los datos fluyen desde la entrada hasta la salida
-    
-    # Paso 1: INPUT → HIDDEN
-    # Multiplica entradas por pesos y aplica sigmoid
+    # Data flows from input to output
+
+    # Step 1: INPUT → HIDDEN
+    # Multiply inputs by weights and apply sigmoid
     hidden = sigmoid(np.dot(X, w1))
-    # hidden.shape = (8, 4) → 8 aventureros, 4 neuronas ocultas
-    
-    # Paso 2: HIDDEN → OUTPUT
-    # Las neuronas ocultas se combinan para dar el resultado final
+    # hidden.shape = (8, 4) → 8 adventurers, 4 hidden neurons
+
+    # Step 2: HIDDEN → OUTPUT
+    # Hidden neurons combine to give the final result
     output = sigmoid(np.dot(hidden, w2))
-    # output.shape = (8, 1) → 8 predicciones (una por aventurero)
-    
-    
+    # output.shape = (8, 1) → 8 predictions (one per adventurer)
+
+
     # ───────────────────────────────────────────────────
-    # FASE 2: CÁLCULO DEL ERROR
+    # PHASE 2: ERROR CALCULATION
     # ───────────────────────────────────────────────────
-    # ¿Qué tan lejos estamos de la respuesta correcta?
-    
+    # How far are we from the correct answer?
+
     error = y - output
-    # Si predijimos 0.3 y la respuesta era 1 → error = 0.7 (¡mal!)
-    # Si predijimos 0.9 y la respuesta era 1 → error = 0.1 (¡bien!)
-    
-    
+    # If we predicted 0.3 and the answer was 1 → error = 0.7 (bad!)
+    # If we predicted 0.9 and the answer was 1 → error = 0.1 (good!)
+
+
     # ───────────────────────────────────────────────────
-    # FASE 3: BACKPROPAGATION (Propagación hacia atrás)
+    # PHASE 3: BACKPROPAGATION (Backward propagation)
     # ───────────────────────────────────────────────────
-    # El error viaja de regreso, ajustando pesos según su culpa
+    # Error travels back, adjusting weights according to their blame
     #
-    #   ERROR EN OUTPUT
+    #   ERROR AT OUTPUT
     #        ↓
     #   ┌─────────┐
-    #   │ Output  │ ← Ajusta w2
+    #   │ Output  │ ← Adjust w2
     #   └─────────┘
     #        ↑
-    #   ERROR PROPAGADO
+    #   PROPAGATED ERROR
     #        ↓
     #   ┌─────────┐
-    #   │ Hidden  │ ← Ajusta w1
+    #   │ Hidden  │ ← Adjust w1
     #   └─────────┘
     #
-    
-    # Paso 1: ¿Cuánto deben cambiar los pesos de salida (w2)?
+
+    # Step 1: How much should output weights (w2) change?
     d_output = error * sigmoid_derivative(output)
-    # sigmoid_derivative dice: "si la neurona está saturada (muy cerca de 0 o 1),
-    # cambiar poco; si está en el medio (0.5), cambiar más"
-    
-    # Paso 2: Propagar el error hacia la capa oculta
+    # sigmoid_derivative says: "if the neuron is saturated (very close to 0 or 1),
+    # change little; if it's in the middle (0.5), change more"
+
+    # Step 2: Propagate error to hidden layer
     error_hidden = d_output.dot(w2.T)
-    # Distribuye la culpa: cada neurona oculta recibe error proporcional
-    # a cuánto contribuyó al error de salida
-    
+    # Distribute blame: each hidden neuron receives error proportional
+    # to how much it contributed to the output error
+
     d_hidden = error_hidden * sigmoid_derivative(hidden)
-    # Aplica la misma lógica de sensibilidad a las neuronas ocultas
-    
-    
+    # Apply the same sensitivity logic to hidden neurons
+
+
     # ───────────────────────────────────────────────────
-    # FASE 4: ACTUALIZACIÓN DE PESOS
+    # PHASE 4: WEIGHT UPDATE
     # ───────────────────────────────────────────────────
-    # Ajusta los pesos en la dirección que reduce el error
-    
-    # Actualiza w2 (HIDDEN → OUTPUT)
+    # Adjust weights in the direction that reduces error
+
+    # Update w2 (HIDDEN → OUTPUT)
     w2 += hidden.T.dot(d_output) * lr
-    # hidden.T.dot(d_output) calcula cuánto debe cambiar cada peso
-    # lr controla el tamaño del paso (0.8 = pasos grandes)
-    
-    # Actualiza w1 (INPUT → HIDDEN)
+    # hidden.T.dot(d_output) calculates how much each weight should change
+    # lr controls step size (0.8 = large steps)
+
+    # Update w1 (INPUT → HIDDEN)
     w1 += X.T.dot(d_hidden) * lr
-    # Mismo proceso, pero para la primera capa
-    
-    
+    # Same process, but for the first layer
+
+
     # ───────────────────────────────────────────────────
-    # MONITOREO DEL PROGRESO
+    # PROGRESS MONITORING
     # ───────────────────────────────────────────────────
     if epoch % 1000 == 0:
         loss = np.mean(np.abs(error))
-        print(f"Epoch {epoch:4d} | Error promedio: {loss:.4f}")
-        print(f"            | Ejemplo: pred={output[0][0]:.3f} real={y[0][0]} (Novato sin equipo)")
+        print(f"Epoch {epoch:4d} | Average error: {loss:.4f}")
+        print(f"            | Example: pred={output[0][0]:.3f} real={y[0][0]} (Newbie without gear)")
 
-print("\n>>> ENTRENAMIENTO COMPLETO <<<")
-print(">>> PESOS OPTIMIZADOS MEDIANTE DESCENSO DE GRADIENTE <<<\n")
+print("\n>>> TRAINING COMPLETE <<<")
+print(">>> WEIGHTS OPTIMIZED VIA GRADIENT DESCENT <<<\n")
 
 # ═══════════════════════════════════════════════════════
-# RESULTADOS FINALES
+# FINAL RESULTS
 # ═══════════════════════════════════════════════════════
-print("--- PREDICCIONES EN DATASET DE ENTRENAMIENTO ---")
+print("--- PREDICTIONS ON TRAINING DATASET ---")
 for i, pred in enumerate(output):
     real = y[i][0]
-    status = "⚔️ SOBREVIVE" if pred > 0.5 else "💀 MUERE"
-    real_status = "⚔️ SOBREVIVE" if real == 1 else "💀 MUERE"
+    status = "⚔️ SURVIVES" if pred > 0.5 else "💀 DIES"
+    real_status = "⚔️ SURVIVES" if real == 1 else "💀 DIES"
     match = "✓" if (pred > 0.5) == real else "✗"
-    print(f"Aventurero {i+1}: {status} (conf: {pred[0]:.1%}) | Real: {real_status} {match}")
+    print(f"Adventurer {i+1}: {status} (conf: {pred[0]:.1%}) | Real: {real_status} {match}")
 
 # ═══════════════════════════════════════════════════════
-# CASOS DE PRUEBA (datos que la red NUNCA vio)
+# TEST CASES (data the network NEVER saw)
 # ═══════════════════════════════════════════════════════
-print("\n--- GENERALIZANDO A CASOS NUEVOS ---")
+print("\n--- GENERALIZING TO NEW CASES ---")
 test_cases = np.array([
-    [3, 0, 0],   # Nivel bajo, sin recursos
-    [7, 3, 1],   # Nivel alto, bien equipado
-    [6, 1, 0],   # Nivel medio, equipo básico
+    [3, 0, 0],   # Low level, no resources
+    [7, 3, 1],   # High level, well equipped
+    [6, 1, 0],   # Mid level, basic gear
 ]) / np.array([10, 5, 1])
 
 test_descriptions = [
-    "Aprendiz desarmado",
-    "Guerrero veterano equipado",
-    "Soldado con equipo básico"
+    "Unarmed apprentice",
+    "Equipped veteran warrior",
+    "Soldier with basic gear"
 ]
 
 for i, (case, desc) in enumerate(zip(test_cases, test_descriptions)):
     h = sigmoid(np.dot(case, w1))
     result = sigmoid(np.dot(h, w2))
-    status = "⚔️ SOBREVIVE" if result > 0.5 else "💀 MUERE"
-    print(f"{desc:30s}: {status} (confianza: {result[0]:.1%})")
+    status = "⚔️ SURVIVES" if result > 0.5 else "💀 DIES"
+    print(f"{desc:30s}: {status} (confidence: {result[0]:.1%})")

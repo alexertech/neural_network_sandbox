@@ -2,11 +2,11 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-# Semilla para reproducibilidad (La voluntad de la Supermente es absoluta)
+# Seed for reproducibility (The Overmind's will is absolute)
 torch.manual_seed(42)
 
 # ==========================================
-# 1. DEFINICIÓN DEL ORGANISMO (La Red)
+# 1. ORGANISM DEFINITION (The Network)
 # ==========================================
 
 
@@ -14,140 +14,140 @@ class CerebradoZerg(nn.Module):
     def __init__(self):
         super(CerebradoZerg, self).__init__()
 
-        # --- ARQUITECTURA ---
-        # Capa 1: De 3 Inputs (Zerglings, Mejoras, Tanques) -> a 5 Neuronas Ocultas
-        # nn.Linear hace automáticamente: (Inputs * Pesos) + Bias
+        # --- ARCHITECTURE ---
+        # Layer 1: From 3 Inputs (Zerglings, Upgrades, Tanks) -> to 5 Hidden Neurons
+        # nn.Linear automatically does: (Inputs * Weights) + Bias
         self.capa_oculta = nn.Linear(3, 5)
 
-        # Capa 2: De 5 Neuronas Ocultas -> a 1 Output (Victoria?)
+        # Layer 2: From 5 Hidden Neurons -> to 1 Output (Victory?)
         self.capa_salida = nn.Linear(5, 1)
 
-        # Funciones de activación
+        # Activation functions
         self.sigmoid = nn.Sigmoid()
         self.relu = (
             nn.ReLU()
-        )  # ReLU es popular en capas ocultas (convierte negativos a 0)
+        )  # ReLU is popular in hidden layers (converts negatives to 0)
 
     def forward(self, x):
         """
-        El equivalente a nuestra función 'think'.
-        PyTorch requiere que se llame 'forward'.
+        The equivalent of our 'think' function.
+        PyTorch requires it to be called 'forward'.
         """
-        # Pasa por la capa oculta y aplica ReLU (Evolución de agresividad)
+        # Pass through hidden layer and apply ReLU (Aggression evolution)
         x = self.relu(self.capa_oculta(x))
 
-        # Pasa a la salida y aplica Sigmoide para obtener probabilidad 0-1
+        # Pass to output and apply Sigmoid to get probability 0-1
         x = self.sigmoid(self.capa_salida(x))
         return x
 
 
 # ==========================================
-# 2. DATOS DE ENTRENAMIENTO (Experiencia de Batalla)
+# 2. TRAINING DATA (Battle Experience)
 # ==========================================
 
-# Notar la 'T' mayúscula. PyTorch usa Tensores (FloatTensors).
-# [Zerglings, Mejoras, Tanques]
+# Note the capital 'T'. PyTorch uses Tensors (FloatTensors).
+# [Zerglings, Upgrades, Tanks]
 datos_batalla = torch.tensor(
     [
-        [0.1, 0.0, 1.0],  # A: Pocos lings, sin mejoras, contra Tanques -> Suicidio
+        [0.1, 0.0, 1.0],  # A: Few lings, no upgrades, against Tanks -> Suicide
         [
             0.8,
             1.0,
             0.0,
-        ],  # B: El enjambre llega, full mejoras, sin tanques -> Victoria segura
+        ],  # B: The swarm arrives, full upgrades, no tanks -> Sure victory
         [
             0.5,
             0.5,
             0.0,
-        ],  # C: Grupo medio, mejoras medias, marines a pie -> Victoria probable
+        ],  # C: Medium group, medium upgrades, infantry marines -> Likely victory
         [
             0.9,
             0.0,
             1.0,
-        ],  # D: Muchos lings, pero sin mejoras y contra Tanques -> Derrota (daño de área)
+        ],  # D: Many lings, but no upgrades and against Tanks -> Defeat (area damage)
         [
             0.2,
             1.0,
             0.0,
-        ],  # E: Pocos lings, pero muy fuertes, sin tanques -> Victoria ajustada
+        ],  # E: Few lings, but very strong, no tanks -> Close victory
     ],
     dtype=torch.float32,
 )
 
-# Resultados reales [Victoria 0/1]
-# Notar que D es derrota: Muchos números no sirven contra daño de área (Tanques) sin mejoras de armadura.
+# Real results [Victory 0/1]
+# Note that D is defeat: Large numbers don't work against area damage (Tanks) without armor upgrades.
 resultados_reales = torch.tensor(
     [
-        [0],  # A (Perdió)
-        [1],  # B (Ganó)
-        [1],  # C (Ganó)
-        [0],  # D (Perdió - Interesante para la IA)
-        [1],  # E (Ganó)
+        [0],  # A (Lost)
+        [1],  # B (Won)
+        [1],  # C (Won)
+        [0],  # D (Lost - Interesting for the AI)
+        [1],  # E (Won)
     ],
     dtype=torch.float32,
 )
 
 # ==========================================
-# 3. EL RITO DE EVOLUCIÓN (Entrenamiento)
+# 3. THE EVOLUTION RITE (Training)
 # ==========================================
 
-# Instanciamos la red
+# Instantiate the network
 cerebrado = CerebradoZerg()
 
-# Criterio de Error (Loss Function)
-# BCELoss = Binary Cross Entropy (Estándar para Sí/No)
-# Mide qué tan lejos está la predicción (0.8) de la realidad (1.0)
+# Error Criterion (Loss Function)
+# BCELoss = Binary Cross Entropy (Standard for Yes/No)
+# Measures how far the prediction (0.8) is from reality (1.0)
 criterio = nn.BCELoss()
 
-# El Optimizador (El encargado de ajustar los pesos)
-# Adam es un algoritmo inteligente que ajusta la velocidad de aprendizaje solo.
-# lr = Learning Rate (Qué tan rápido cambiamos de opinión)
+# The Optimizer (Responsible for adjusting weights)
+# Adam is a smart algorithm that adjusts learning rate automatically.
+# lr = Learning Rate (How fast we change our mind)
 optimizador = optim.Adam(cerebrado.parameters(), lr=0.01)
 
-print("--- INICIANDO EVOLUCIÓN GENÉTICA ---")
+print("--- STARTING GENETIC EVOLUTION ---")
 
 for epoch in range(2000):
-    # A. PENSAR (Forward Pass)
+    # A. THINK (Forward Pass)
     prediccion = cerebrado(datos_batalla)
 
-    # B. CALCULAR ERROR (Loss)
+    # B. CALCULATE ERROR (Loss)
     loss = criterio(prediccion, resultados_reales)
 
-    # C. REINICIAR CULPAS (Zero Gradients)
-    # PyTorch acumula gradientes por defecto. Hay que limpiarlos antes de cada paso.
+    # C. RESET BLAME (Zero Gradients)
+    # PyTorch accumulates gradients by default. Must clear them before each step.
     optimizador.zero_grad()
 
-    # D. BACKPROPAGATION AUTOMÁTICO (La magia)
-    # PyTorch recorre el grafo hacia atrás y calcula las derivadas parciales
-    # para cada peso en toda la red. ¡Una sola línea!
+    # D. AUTOMATIC BACKPROPAGATION (The magic)
+    # PyTorch traverses the graph backwards and calculates partial derivatives
+    # for each weight in the entire network. Just one line!
     loss.backward()
 
-    # E. EVOLUCIONAR (Update Weights)
-    # El optimizador usa los gradientes calculados para ajustar los pesos
+    # E. EVOLVE (Update Weights)
+    # The optimizer uses the calculated gradients to adjust weights
     optimizador.step()
 
     if epoch % 500 == 0:
-        print(f"Era {epoch}: Estrés Psiónico (Error) = {loss.item():.4f}")
+        print(f"Era {epoch}: Psionic Stress (Error) = {loss.item():.4f}")
 
 # ==========================================
-# 4. PRUEBA DE CAMPO
+# 4. FIELD TEST
 # ==========================================
 
 print("\n" + "=" * 30)
-print("LA SUPERMENTE EVALÚA NUEVAS TÁCTICAS:")
+print("THE OVERMIND EVALUATES NEW TACTICS:")
 
-# Caso Nuevo: Muchos zerglings (0.9), Full mejoras (1.0), Contra Tanques (1.0)
-# Antes (Caso D) perdimos con muchos lings contra tanques porque no tenían mejoras.
-# ¿Aprenderá la red que las Mejoras + Números pueden vencer a los Tanques?
+# New Case: Many zerglings (0.9), Full upgrades (1.0), Against Tanks (1.0)
+# Before (Case D) we lost with many lings against tanks because they had no upgrades.
+# Will the network learn that Upgrades + Numbers can defeat Tanks?
 caso_nuevo = torch.tensor([0.9, 1.0, 1.0])
 
-# .detach() saca el tensor del grafo de gradientes para poder imprimirlo limpio
+# .detach() removes tensor from gradient graph to print cleanly
 probabilidad = cerebrado(caso_nuevo).item()
 
-print(f"Situación: {caso_nuevo.tolist()}")
-print(f"Probabilidad de Victoria: {probabilidad:.4f}")
+print(f"Situation: {caso_nuevo.tolist()}")
+print(f"Victory Probability: {probabilidad:.4f}")
 
 if probabilidad > 0.5:
-    print(">> ORDEN: ¡ATACAR! Por el Enjambre.")
+    print(">> ORDER: ATTACK! For the Swarm.")
 else:
-    print(">> ORDEN: RETIRADA. Se requiere más gas vespeno.")
+    print(">> ORDER: RETREAT. More vespene gas required.")

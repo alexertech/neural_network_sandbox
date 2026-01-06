@@ -1,113 +1,113 @@
 import numpy as np
 
-# Semilla aleatoria para que los resultados sean reproducibles en tu máquina
-np.random.seed(40000) 
+# Random seed so results are reproducible on your machine
+np.random.seed(40000)
 
 def sigmoid(x):
     """
-    La Función de Activación.
-    Convierte cualquier número (ej: 453 o -12) en un valor entre 0 y 1.
-    Imagina esto como el 'Auspex Scanner' normalizando los datos.
-    Fórmula: 1 / (1 + e^-x)
+    The Activation Function.
+    Converts any number (e.g., 453 or -12) to a value between 0 and 1.
+    Think of it as the 'Auspex Scanner' normalizing data.
+    Formula: 1 / (1 + e^-x)
     """
     return 1 / (1 + np.exp(-x))
 
 def sigmoid_derivative(x):
     """
-    La derivada de la Sigmoide.
-    Se usa durante el entrenamiento para calcular 'cuánto nos equivocamos'.
-    Nos dice en qué dirección ajustar los pesos.
+    The Sigmoid derivative.
+    Used during training to calculate 'how wrong we were'.
+    Tells us which direction to adjust the weights.
     """
     return x * (1 - x)
 
 class ServidorCognitivo:
     def __init__(self):
-        # --- INICIALIZACIÓN DEL CEREBRO ---
-        
-        # Tenemos 3 neuronas de entrada (Munición, Armadura, Fe)
-        # Y 1 neurona de salida (Probabilidad de Vida)
-        # Inicializamos los pesos aleatoriamente.
-        
-        # Matriz de 3x1 con valores entre -1 y 1
+        # --- BRAIN INITIALIZATION ---
+
+        # We have 3 input neurons (Ammo, Armor, Faith)
+        # And 1 output neuron (Survival Probability)
+        # We initialize weights randomly.
+
+        # 3x1 matrix with values between -1 and 1
         self.synaptic_weights = 2 * np.random.random((3, 1)) - 1
 
     def think(self, inputs):
         """
-        Proceso de FEED FORWARD (Pensar).
-        Pasa los inputs a través de la red neuronal para obtener una predicción.
+        FEED FORWARD process (Thinking).
+        Passes inputs through the neural network to get a prediction.
         """
-        
-        # Convertimos inputs a float por si acaso
+
+        # Convert inputs to float just in case
         inputs = inputs.astype(float)
-        
-        # PRODUCTO PUNTO (Dot Product):
-        # Multiplicamos cada input por su peso correspondiente y los sumamos.
-        # Formula: (Munición * Peso1) + (Armadura * Peso2) + (Fe * Peso3)
+
+        # DOT PRODUCT:
+        # Multiply each input by its corresponding weight and sum them.
+        # Formula: (Ammo * Weight1) + (Armor * Weight2) + (Faith * Weight3)
         weighted_sum = np.dot(inputs, self.synaptic_weights)
-        
-        # Pasamos esa suma por la función de activación para obtener 0-1
+
+        # Pass that sum through the activation function to get 0-1
         output = sigmoid(weighted_sum)
         return output
 
     def train(self, training_inputs, training_outputs, training_iterations):
         """
-        Proceso de BACKPROPAGATION (Entrenar).
-        Ajusta los pesos basándose en el error cometido.
+        BACKPROPAGATION process (Training).
+        Adjusts weights based on the error made.
         """
-        print(f"--- Iniciando Rito de Aprendizaje ({training_iterations} iteraciones) ---")
-        
+        print(f"--- Starting Learning Rite ({training_iterations} iterations) ---")
+
         for iteration in range(training_iterations):
-            # 1. PENSAR (Hacer una predicción con los pesos actuales)
+            # 1. THINK (Make a prediction with current weights)
             output = self.think(training_inputs)
 
-            # 2. CALCULAR ERROR (¿Qué tan lejos estuvimos de la verdad?)
+            # 2. CALCULATE ERROR (How far were we from the truth?)
             error = training_outputs - output
 
-            # 3. AJUSTE (El núcleo del aprendizaje)
-            # Multiplicamos el error por la entrada y por la derivada (gradiente).
-            # Si el error es grande, el ajuste es grande.
-            # Si la entrada era 0, no ajustamos nada (porque ese input no contribuyó al error).
+            # 3. ADJUSTMENT (The core of learning)
+            # Multiply error by input and by derivative (gradient).
+            # If error is large, adjustment is large.
+            # If input was 0, we don't adjust anything (because that input didn't contribute to the error).
             adjustments = np.dot(training_inputs.T, error * sigmoid_derivative(output))
 
-            # 4. ACTUALIZAR PESOS
+            # 4. UPDATE WEIGHTS
             self.synaptic_weights += adjustments
 
-# --- DATOS DE ENTRENAMIENTO (LORE) ---
+# --- TRAINING DATA (LORE) ---
 
-# Inputs: [Munición, Armadura, Fe]
+# Inputs: [Ammo, Armor, Faith]
 training_inputs = np.array([
-    [0, 0, 1], # Caso A: Sin balas, armadura rota, pero MUCHA fe.
-    [1, 1, 1], # Caso B: Tanque completo. Balas, armadura y fe al máximo.
-    [1, 0, 1], # Caso C: Tiene balas y fe, pero armadura rota.
-    [0, 1, 1]  # Caso D: Sin balas, pero buena armadura y fe.
+    [0, 0, 1], # Case A: No bullets, broken armor, but LOTS of faith.
+    [1, 1, 1], # Case B: Full tank. Bullets, armor and faith at maximum.
+    [1, 0, 1], # Case C: Has bullets and faith, but broken armor.
+    [0, 1, 1]  # Case D: No bullets, but good armor and faith.
 ])
 
-# Outputs: [¿Sobrevivió?] (1 = Sí, 0 = No)
-# En este escenario cruel, decidimos que SOLO sobrevives si tienes Munición (el primer input).
-# La Fe y la Armadura ayudan, pero sin balas contra Tyranidos estás muerto.
-# Nota cómo el output sigue exactamente al primer input. La IA debe "descubrir" esta regla sola.
+# Outputs: [Survived?] (1 = Yes, 0 = No)
+# In this cruel scenario, we decide you ONLY survive if you have Ammo (the first input).
+# Faith and Armor help, but without bullets against Tyranids you're dead.
+# Note how output follows the first input exactly. The AI must "discover" this rule on its own.
 training_outputs = np.array([[0, 1, 1, 0]]).T
 
-# --- EJECUCIÓN ---
+# --- EXECUTION ---
 
 if __name__ == "__main__":
-    # 1. Crear la red neuronal
+    # 1. Create the neural network
     neural_network = ServidorCognitivo()
 
-    print("Pesos sinápticos aleatorios al inicio (Ignorancia):")
+    print("Random synaptic weights at start (Ignorance):")
     print(neural_network.synaptic_weights)
     print("\n")
 
-    # 2. Entrenar la red
-    # Le mostramos los ejemplos 20,000 veces para que ajuste sus pesos.
+    # 2. Train the network
+    # We show it the examples 20,000 times so it adjusts its weights.
     neural_network.train(training_inputs, training_outputs, 20000)
 
-    print("\nPesos sinápticos después del entrenamiento (Iluminación):")
+    print("\nSynaptic weights after training (Illumination):")
     print(neural_network.synaptic_weights)
     print("\n" + "="*40 + "\n")
 
-    # 3. PREDICCIÓN CON NUEVOS DATOS
-    # Situación nueva: Un Marine con Munición al 100%, Armadura Rota (0%), Sin Fe (0%)
+    # 3. PREDICTION WITH NEW DATA
+    # New situation: A Marine with 100% Ammo, Broken Armor (0%), No Faith (0%)
     input_new = np.array([1, 0, 0]) 
     
 
